@@ -65,6 +65,7 @@ flutter:
     - assets/mail.png
     - assets/get_started_character.png
     - assets/get_started_bands.png
+    - assets/screatch.png
   fonts:
     - family: PlayfairDisplay
       fonts:

@@ -51,16 +51,16 @@ class TaskInfoValueChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 24,
+    height: 28,
     padding: const EdgeInsets.symmetric(horizontal: 12),
     decoration: BoxDecoration(
       color: const Color(0xFF191919),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(14),
     ),
     alignment: Alignment.center,
     child: Text(
       value,
-      style: AppTextStyles.control.copyWith(fontSize: 12, height: 1.2),
+      style: AppTextStyles.control.copyWith(fontSize: 14, height: 1.2),
     ),
   );
 }

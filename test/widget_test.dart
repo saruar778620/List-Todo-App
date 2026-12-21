@@ -100,6 +100,16 @@ void main() {
           .value,
       isTrue,
     );
+    await tester.tap(find.byKey(const ValueKey('task-info-title-edit')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('task-title-edit-field')),
+      'Finish Flutter project',
+    );
+    await tester.tap(find.byKey(const ValueKey('task-title-edit-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('Finish Flutter project'), findsOneWidget);
+
     await tester.tap(find.byKey(const ValueKey('task-priority-menu')));
     await tester.pumpAndSettle();
     expect(find.text('Medium'), findsOneWidget);
@@ -289,6 +299,59 @@ void main() {
     final selectedCircle = dateCircle(otherDay);
     expect(selectedCircle.color, Colors.transparent);
     expect((selectedCircle.shape as CircleBorder).side.color, AppColors.white);
+  });
+
+  testWidgets('shows scratch on a fully completed task date', (
+    WidgetTester tester,
+  ) async {
+    final today = DateTime.now();
+    final completedDate = DateTime(
+      today.year,
+      today.month,
+      today.day - 1,
+    );
+    final completedDateOnly = DateTime(
+      completedDate.year,
+      completedDate.month,
+      completedDate.day,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: HomeScreen(
+          initialTasks: [
+            Task(
+              id: 'completed-task',
+              title: 'Completed task',
+              dueDate: completedDateOnly,
+              section: TaskSection.previous,
+              category: 'Work',
+              isCompleted: true,
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('calendar-tab')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(
+        ValueKey(
+          'calendar-scratch-${completedDateOnly.year}-${completedDateOnly.month}-${completedDateOnly.day}',
+        ),
+      ),
+      findsOneWidget,
+    );
+
+    expect(
+      find.byKey(
+        ValueKey(
+          'calendar-scratch-${today.year}-${today.month}-${today.day}',
+        ),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('opens the Category management screen', (

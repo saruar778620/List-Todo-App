@@ -10,6 +10,12 @@ class TaskInfoController extends ChangeNotifier {
 
   Task get task => _task;
 
+  void updateTitle(String title) {
+    final newTitle = title.trim();
+    if (newTitle.isEmpty || newTitle == _task.title) return;
+    _update(_task.copyWith(title: newTitle));
+  }
+
   void updateCategory(String category) {
     _update(_task.copyWith(category: category));
   }

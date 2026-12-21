@@ -164,6 +164,38 @@ class HomeController extends ChangeNotifier {
         .toList(growable: false);
   }
 
+  Set<DateTime> get fullyCompletedTaskDates {
+    final dates = <DateTime>{};
+    final groupedDates = <String, List<Task>>{};
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    for (final task in _tasks) {
+      final date = DateTime(
+        task.dueDate.year,
+        task.dueDate.month,
+        task.dueDate.day,
+      );
+      if (!date.isBefore(today)) continue;
+      final key = '${date.year}-${date.month}-${date.day}';
+      groupedDates.putIfAbsent(key, () => <Task>[]).add(task);
+    }
+
+    for (final entry in groupedDates.entries) {
+      if (entry.value.every((task) => task.isCompleted)) {
+        final parts = entry.key.split('-');
+        dates.add(
+          DateTime(
+            int.parse(parts[0]),
+            int.parse(parts[1]),
+            int.parse(parts[2]),
+          ),
+        );
+      }
+    }
+    return dates;
+  }
+
   void toggleTask(String id) {
     final index = _tasks.indexWhere((task) => task.id == id);
     if (index == -1) return;

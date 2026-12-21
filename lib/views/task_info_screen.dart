@@ -77,6 +77,16 @@ class _TaskInfoScreenState extends State<TaskInfoScreen> {
     widget.onDelete();
   }
 
+  Future<void> _editTitle() async {
+    final newTitle = await showDialog<String>(
+      context: context,
+      barrierColor: const Color(0xD9000000),
+      builder: (_) => EditTaskTitleDialog(initialTitle: _controller.task.title),
+    );
+    if (!mounted || newTitle == null) return;
+    _controller.updateTitle(newTitle);
+  }
+
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
     value: const SystemUiOverlayStyle(
@@ -100,11 +110,25 @@ class _TaskInfoScreenState extends State<TaskInfoScreen> {
                   onDelete: _confirmDelete,
                 ),
                 const SizedBox(height: 40),
-                Text(
-                  _controller.task.title,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.taskInfoTitle,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _controller.task.title,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.taskInfoTitle,
+                      ),
+                    ),
+                    IconButton(
+                      key: const ValueKey('task-info-title-edit'),
+                      onPressed: _editTitle,
+                      tooltip: 'Edit task name',
+                      color: AppColors.white,
+                      icon: const Icon(Icons.edit_outlined, size: 22),
+                    ),
+                  ],
                 ),
                 const Spacer(),
                 _buildDetails(_controller.task),
@@ -235,4 +259,77 @@ class _TaskInfoScreenState extends State<TaskInfoScreen> {
         : hour + (isAfternoon ? 12 : 0);
     return TimeOfDay(hour: hourOfDay, minute: minute);
   }
+}
+
+class EditTaskTitleDialog extends StatefulWidget {
+  const EditTaskTitleDialog({required this.initialTitle, super.key});
+
+  final String initialTitle;
+
+  @override
+  State<EditTaskTitleDialog> createState() => _EditTaskTitleDialogState();
+}
+
+class _EditTaskTitleDialogState extends State<EditTaskTitleDialog> {
+  late final TextEditingController _titleController;
+
+  @override
+  void initState() {
+    super.initState();
+    _titleController = TextEditingController(text: widget.initialTitle);
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    backgroundColor: AppColors.card,
+    title: const Text(
+      'Edit task name',
+      style: AppTextStyles.taskInfoLabel,
+    ),
+    content: TextField(
+      key: const ValueKey('task-title-edit-field'),
+      controller: _titleController,
+      autofocus: true,
+      textCapitalization: TextCapitalization.sentences,
+      style: AppTextStyles.control,
+      cursorColor: AppColors.violet,
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: AppColors.taskDialog,
+        hintText: 'Task name',
+        hintStyle: AppTextStyles.taskDate,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 12,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
+        ),
+      ),
+      onSubmitted: (value) => Navigator.of(context).pop(value),
+    ),
+    actions: [
+      TextButton(
+        key: const ValueKey('task-title-edit-cancel'),
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(
+        key: const ValueKey('task-title-edit-save'),
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.violet,
+          foregroundColor: AppColors.white,
+        ),
+        onPressed: () => Navigator.of(context).pop(_titleController.text),
+        child: const Text('Save'),
+      ),
+    ],
+  );
 }

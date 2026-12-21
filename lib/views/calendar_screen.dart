@@ -78,11 +78,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   children: [
                     AnimatedBuilder(
                       animation: _calendarController,
-                      builder: (context, _) => CalendarDateGrid(
-                        days: _calendarController.calendarDays,
-                        visibleMonth: _calendarController.visibleMonth,
-                        selectedDate: _calendarController.selectedDate,
-                        onDateSelected: _calendarController.selectDate,
+                      builder: (context, _) => AnimatedBuilder(
+                        animation: widget.homeController,
+                        builder: (context, _) => CalendarDateGrid(
+                          days: _calendarController.calendarDays,
+                          visibleMonth: _calendarController.visibleMonth,
+                          selectedDate: _calendarController.selectedDate,
+                          fullyCompletedDates: widget.homeController
+                              .fullyCompletedTaskDates,
+                          onDateSelected: _calendarController.selectDate,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 24),

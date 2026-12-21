@@ -7,6 +7,7 @@ class CalendarDateGrid extends StatelessWidget {
     required this.days,
     required this.visibleMonth,
     required this.selectedDate,
+    required this.fullyCompletedDates,
     required this.onDateSelected,
     super.key,
   });
@@ -14,6 +15,7 @@ class CalendarDateGrid extends StatelessWidget {
   final List<DateTime> days;
   final DateTime visibleMonth;
   final DateTime selectedDate;
+  final Set<DateTime> fullyCompletedDates;
   final ValueChanged<DateTime> onDateSelected;
 
   static const _weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -67,6 +69,9 @@ class CalendarDateGrid extends StatelessWidget {
             final isSelected = _isSameDay(date, selectedDate);
             final isToday = _isSameDay(date, today);
             final isInMonth = date.month == visibleMonth.month;
+            final isFullyCompleted = fullyCompletedDates.any(
+              (completedDate) => _isSameDay(completedDate, date),
+            );
             return Center(
               child: Material(
                 color: isToday ? AppColors.yellow : Colors.transparent,
@@ -88,19 +93,35 @@ class CalendarDateGrid extends StatelessWidget {
                   child: SizedBox(
                     width: 40,
                     height: 40,
-                    child: Center(
-                      child: Text(
-                        '${date.day}',
-                        style: TextStyle(
-                          color: isToday
-                              ? const Color(0xFF101010)
-                              : isInMonth
-                              ? AppColors.white
-                              : const Color(0xFF514A5B),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      clipBehavior: Clip.none,
+                      children: [
+                        Text(
+                          '${date.day}',
+                          style: TextStyle(
+                            color: isToday
+                                ? const Color(0xFF101010)
+                                : isInMonth
+                                ? AppColors.white
+                                : const Color(0xFF514A5B),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
-                      ),
+                        if (isFullyCompleted)
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: Image.asset(
+                                'assets/screatch.png',
+                                key: ValueKey(
+                                  'calendar-scratch-${date.year}-${date.month}-${date.day}',
+                                ),
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ),
