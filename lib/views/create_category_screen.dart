@@ -90,7 +90,7 @@ class _CreateCategoryScreenState extends State<CreateCategoryScreen> {
                           child: Text(
                             widget.initialName == null
                                 ? 'Add New Category'
-                                : 'Save Category',
+                                : 'Save Category ',
                           ),
                         ),
                       ),
