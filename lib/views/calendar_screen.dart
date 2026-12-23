@@ -92,7 +92,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      'Your Task ',
+                      'Your Task',
                       style: AppTextStyles.taskInfoLabel.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
